@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Ashok Kumar — DevOps & Cloud Engineer with 5+ years of experience in AWS, Azure, Kubernetes, Terraform, and CI/CD automation." />
+    <title>Ashok Kumar — DevOps & Cloud Engineer</title>
+
+    <!--
+     ╔══════════════════════════════════════════════════════════╗
+     ║  FONTS                                                   ║
+     ║  • Geist  → body text   (same font as moncy.dev)         ║
+     ║  • Syne   → headings    (similar feel to ClashDisplay    ║
+     ║                          used on moncy.dev)              ║
+     ╚══════════════════════════════════════════════════════════╝
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Syne:wght@400..800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+        /* ============================================================
+         *  CSS CUSTOM PROPERTIES  ——  Design Token System
+         *
+         *  Colors reverse-engineered from moncy.dev CSS:
+         *    --bg     #050405   near-black background
+         *    --fg     #eae5ec   off-white / lavender text
+         *    --accent #c2a4ff   soft purple accent
+         * ============================================================ */
+        :root {
+            /* ── Colors ── */
+            --bg:          #050405;
+            --fg:          #eae5ec;
+            --accent:      #c2a4ff;
+            --accent-glow: #a87cff;
+            --muted:       rgba(234, 229, 236, 0.5);
+            --border:      rgba(234, 229, 236, 0.1);
+            --card-bg:     rgba(234, 229, 236, 0.03);
+
+            /* ── Typography ── */
+            --font-body: 'Geist', system-ui, sans-serif;
+            --font-head: 'Syne', system-ui, sans-serif;
+
+            /* ── Layout ── */
+            --nav-h:        80px;
+            --section-pad:  130px;
+            --container:    min(1260px, calc(100% - 80px));
+
+            /* ── Easing ── */
+            --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-inout:  cubic-bezier(0.65, 0, 0.35, 1);
+        }
+
+
+        /* ============================================================
+         *  RESET
+         * ============================================================ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--fg);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Thin purple scrollbar */
+        ::-webkit-scrollbar            { width: 3px; }
+        ::-webkit-scrollbar-track      { background: var(--bg); }
+        ::-webkit-scrollbar-thumb      { background: var(--accent); border-radius: 2px; }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-head);
+            line-height: 1.05;
+            font-weight: 800;
+        }
+
+        a   { color: inherit; text-decoration: none; }
+        a:hover { color: var(--accent); }
+        img { max-width: 100%; display: block; }
+        ul  { list-style: none; }
+        button { border: none; background: none; cursor: pointer; }
+
+
+        /* ============================================================
+         *  SCROLL PROGRESS BAR
+         *  Thin top strip showing how far down the page you've scrolled
+         * ============================================================ */
+        #progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 2px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-glow), var(--accent));
+            z-index: 999999999;
+            pointer-events: none;
+            transition: width 0.08s linear;
+        }
+
+
+        /* ============================================================
+         *  FILM GRAIN OVERLAY
+         *  Matches the subtle noise texture seen on moncy.dev
+         * ============================================================ */
+        #grain {
+            position: fixed; inset: 0;
+            pointer-events: none;
+            z-index: 999999998;
+            opacity: 0.028;
+            /* Inline SVG noise filter — no external image needed */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+
+        /* ============================================================
+         *  CUSTOM CURSOR
+         *  Dot moves instantly; ring lags behind (lerp in JS).
+         *  Both hidden automatically on touch devices.
+         * ============================================================ */
+        .cursor {
+            position: fixed; top: 0; left: 0;
+            width: 10px; height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999999997;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+            transition: width 0.25s var(--ease-out), height 0.25s var(--ease-out);
+        }
+        .cursor-ring {
+            position: fixed; top: 0; left: 0;
+            width: 38px; height: 38px;
+            border: 1px solid rgba(194, 164, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999999996;
+            transform: translate(-50%, -50%);
+            transition: width 0.35s var(--ease-out), height 0.35s var(--ease-out), opacity 0.3s;
+        }
+        /* Enlarged state when hovering interactive elements */
+        .cursor.hovered      { width: 18px; height: 18px; }
+        .cursor-ring.hovered { width: 64px; height: 64px; opacity: 0.2; }
+
+
+        /* ============================================================
+         *  LOADING SCREEN
+         *  Inspired by moncy.dev's expanding pill entry animation.
+         *  Sequence:
+         *    1. Fake progress counter counts to 100%
+         *    2. User clicks "Enter"
+         *    3. Pill expands to fill viewport
+         *    4. Whole loader fades out
+         *    5. IntersectionObserver fires for hero animations
+         * ============================================================ */
+        #loader {
+            position: fixed; inset: 0;
+            background: var(--fg);
+            z-index: 999999990;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        /* Fade-out class applied after expansion */
+        #loader.exit {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s 0.75s ease;
+        }
+
+        /* Small name badge at top */
+        .loader-name {
+            position: absolute;
+            top: 28px; left: 50%;
+            transform: translateX(-50%);
+            font-family: var(--font-head);
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--bg);
+            white-space: nowrap;
+        }
+
+        /* The pill that expands on click */
+        .loader-pill {
+            padding: 6px;
+            border-radius: 100px;
+            background: var(--bg);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition:
+                min-width  0.85s var(--ease-inout),
+                min-height 0.85s var(--ease-inout),
+                border-radius 0.85s var(--ease-inout);
+            min-width: 0; min-height: 0;
+        }
+        .loader-pill.expand {
+            min-width: calc(100vw + 800px);
+            min-height: calc(100vh + 800px);
+            border-radius: 9999px;
+        }
+
+        /* Purple glow blob that follows mouse inside the pill */
+        .loader-pill-glow {
+            position: absolute;
+            width: 240px; height: 120px;
+            background: var(--accent-glow);
+            border-radius: 50%;
+            filter: blur(32px);
+            opacity: 0;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            transition: opacity 0.4s;
+        }
+        .loader-pill:hover .loader-pill-glow { opacity: 1; }
+
+        /* Button label */
+        .loader-btn {
+            padding: 22px 60px;
+            border-radius: 100px;
+            background: var(--bg);
+            color: var(--fg);
+            font-family: var(--font-body);
+            font-size: 18px;
+            font-weight: 500;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 1;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        /* Progress counter */
+        .loader-progress {
+            margin-top: 18px;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(5, 4, 5, 0.4);
+        }
+
+        /* Scrolling word ticker at the bottom */
+        .loader-marquee {
+            position: absolute;
+            bottom: 36px; left: 0;
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            font-size: clamp(13px, 2.5vw, 22px);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--bg);
+            opacity: 0.12;
+        }
+        .loader-marquee-inner {
+            display: inline-flex;
+            animation: lm-scroll 14s linear infinite;
+        }
+        .loader-marquee-inner span { padding: 0 30px; }
+        .loader-marquee-inner span::before { content: "· "; }
+
+        @keyframes lm-scroll {
+            from { transform: translateX(0); }
+            to   { transform: translateX(-50%); }
+        }
+
+
+        /* ============================================================
+         *  NAVIGATION
+         * ============================================================ */
+        #nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 9999;
+            padding: 26px 0;
+            transition: padding 0.35s var(--ease-out), background 0.35s, border-bottom 0.35s;
+        }
+        /* Frosted-glass effect once user scrolls past 60px */
+        #nav.scrolled {
+            padding: 14px 0;
+            background: rgba(5, 4, 5, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            width: var(--container);
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Logo */
+        .nav-logo {
+            font-family: var(--font-head);
+            font-size: 22px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+        .nav-logo em { color: var(--accent); font-style: normal; }
+
+        /* Desktop link list */
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+        }
+        .nav-links a {
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--fg); }
+
+        /* CTA pill */
+        .nav-cta {
+            padding: 10px 22px;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            color: var(--fg) !important;
+            transition: background 0.3s, border-color 0.3s, color 0.3s !important;
+        }
+        .nav-cta:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg) !important;
+        }
+
+        /* Hamburger icon (mobile) */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            padding: 6px;
+        }
+        .hamburger span {
+            display: block;
+            width: 22px; height: 2px;
+            background: var(--fg);
+            transition: transform 0.3s, opacity 0.3s;
+        }
+        .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        /* Full-screen mobile menu */
+        #mobile-menu {
+            position: fixed; inset: 0;
+            background: var(--bg);
+            z-index: 9998;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+        }
+        #mobile-menu.open { display: flex; }
+        #mobile-menu a {
+            font-family: var(--font-head);
+            font-size: clamp(36px, 9vw, 68px);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            transition: color 0.2s;
+        }
+        #mobile-menu a:hover { color: var(--accent); }
+
+
+        /* ============================================================
+         *  LAYOUT UTILITIES
+         * ============================================================ */
+        .section    { padding: var(--section-pad) 0; }
+        .container  { width: var(--container); margin: 0 auto; }
+
+        /* Eyebrow — small label above section headings */
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 24px;
+        }
+        .eyebrow::before {
+            content: '';
+            display: block;
+            width: 28px; height: 1px;
+            background: var(--accent);
+        }
+
+
+        /* ============================================================
+         *  SCROLL REVEAL
+         *  Elements with .reveal start hidden (translateY + opacity 0).
+         *  IntersectionObserver adds .visible once they enter viewport.
+         * ============================================================ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity 0.85s var(--ease-out), transform 0.85s var(--ease-out);
+        }
+        .reveal.visible { opacity: 1; transform: none; }
+
+        /* Staggered sibling delays */
+        .delay-1 { transition-delay: 0.08s; }
+        .delay-2 { transition-delay: 0.16s; }
+        .delay-3 { transition-delay: 0.24s; }
+        .delay-4 { transition-delay: 0.32s; }
+
+
+        /* ============================================================
+         *  ── SECTION: HERO ──
+         * ============================================================ */
+        #hero {
+            height: 100vh;
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Dot-grid background pattern */
+        .hero-grid {
+            position: absolute; inset: 0;
+            background-image: radial-gradient(rgba(194, 164, 255, 0.12) 1px, transparent 1px);
+            background-size: 36px 36px;
+            pointer-events: none;
+            /* Vignette the grid edges */
+            mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+            -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+        }
+
+        /* Ambient radial glows */
+        .hero-glow {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .hero-glow-1 {
+            top: -15%; right: -8%;
+            width: 650px; height: 650px;
+            background: radial-gradient(circle, rgba(168, 124, 255, 0.14) 0%, transparent 68%);
+        }
+        .hero-glow-2 {
+            bottom: -20%; left: -8%;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(194, 164, 255, 0.06) 0%, transparent 68%);
+        }
+
+        .hero-body { position: relative; z-index: 1; }
+
+        /* "Available" badge */
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 16px;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            margin-bottom: 30px;
+        }
+        /* Green pulsing dot = available */
+        .badge-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: #4ade80;
+            animation: blink-dot 2s ease-in-out infinite;
+        }
+        @keyframes blink-dot {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.3; }
+        }
+
+        /* Giant display name */
+        .hero-title {
+            font-size: clamp(52px, 9.5vw, 126px);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -3px;
+            line-height: 0.9;
+            margin-bottom: 44px;
+        }
+        .t-accent  { color: var(--accent); }
+        .t-outline {
+            -webkit-text-stroke: 1.5px var(--fg);
+            color: transparent;
+        }
+
+        /* Description + CTA row */
+        .hero-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 60px;
+            flex-wrap: wrap;
+        }
+
+        .hero-desc {
+            max-width: 400px;
+            font-size: 15px;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        /* Primary filled button */
+        .btn-fill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 30px;
+            background: var(--accent);
+            color: var(--bg);
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            transition: transform 0.3s var(--ease-out), box-shadow 0.3s;
+        }
+        .btn-fill:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 40px rgba(194, 164, 255, 0.3);
+            color: var(--bg);
+        }
+        .btn-fill svg { width: 14px; }
+
+        /* Ghost / outline button */
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 30px;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            color: var(--fg);
+            transition: border-color 0.3s, background 0.3s;
+        }
+        .btn-ghost:hover {
+            border-color: var(--accent);
+            background: rgba(194, 164, 255, 0.04);
+            color: var(--fg);
+        }
+
+        /* Stats row */
+        .hero-stats {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .stat-num {
+            font-family: var(--font-head);
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--accent);
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* Scroll indicator (bounces at bottom of hero) */
+        .hero-scroll {
+            position: absolute;
+            bottom: 36px; left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            animation: scroll-bounce 2s ease-in-out infinite;
+        }
+        .hero-scroll svg { width: 18px; }
+        @keyframes scroll-bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0);   }
+            50%       { transform: translateX(-50%) translateY(8px); }
+        }
+
+
+        /* ============================================================
+         *  ── SECTION: ABOUT ──
+         * ============================================================ */
+        #about { background: rgba(255, 255, 255, 0.008); }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 100px;
+            align-items: center;
+        }
+
+        .about-heading {
+            font-size: clamp(34px, 4.5vw, 68px);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            line-height: 0.92;
+            margin-bottom: 28px;
+        }
+
+        .about-text {
+            font-size: 15px;
+            color: var(--muted);
+            line-height: 1.82;
+            margin-bottom: 18px;
+        }
+
+        /* Keyword chip pills */
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+        .chip {
+            padding: 5px 14px;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* Identity card */
+        .about-card {
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: var(--card-bg);
+            padding: 44px;
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 3/4;
+            max-height: 520px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .about-card-glow {
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at 30% 25%, rgba(168, 124, 255, 0.16) 0%, transparent 55%);
+        }
+        /* Giant watermark initials */
+        .about-card-watermark {
+            font-family: var(--font-head);
+            font-size: 150px;
+            font-weight: 800;
+            letter-spacing: -6px;
+            color: rgba(194, 164, 255, 0.06);
+            position: absolute;
+            top: 10px; left: 10px;
+            line-height: 1;
+            text-transform: uppercase;
+            pointer-events: none;
+        }
+        .about-card-body    { position: relative; z-index: 1; }
+        .about-card-name    { font-family: var(--font-head); font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+        .about-card-role    { font-size: 12px; color: var(--accent); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+        .about-card-divider { width: 100%; height: 1px; background: var(--border); margin: 18px 0; }
+        .about-card-meta    { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+
+        /* ============================================================
+         *  ── SECTION: TECH STACK MARQUEE ──
+         *  Two infinite-scroll rows (left / right).
+         *  Both pause on hover via CSS animation-play-state.
+         * ============================================================ */
+        #marquee-section {
+            padding: 52px 0;
+            overflow: hidden;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .marquee-eyebrow {
+            text-align: center;
+            font-size: 10px;
+            letter-spacing: 3.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 36px;
+        }
+
+        /* Track with fade-out edges */
+        .marquee-track {
+            display: flex;
+            overflow: hidden;
+            mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+            -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+        }
+        .marquee-track + .marquee-track { margin-top: 10px; }
+
+        /* Animating strip — duplicated for seamless loop */
+        .marquee-strip {
+            display: flex;
+            flex-shrink: 0;
+            animation: mq-left 32s linear infinite;
+        }
+        .marquee-strip.reverse {
+            animation: mq-right 26s linear infinite;
+        }
+        /* Pause on hover */
+        .marquee-track:hover .marquee-strip { animation-play-state: paused; }
+
+        @keyframes mq-left  { from { transform: translateX(0);     } to { transform: translateX(-100%); } }
+        @keyframes mq-right { from { transform: translateX(-100%); } to { transform: translateX(0);     } }
+
+        /* Individual tech pill */
+        .tech-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 22px;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            margin: 5px 6px;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: border-color 0.25s, color 0.25s;
+        }
+        .tech-pill:hover  { border-color: var(--accent); color: var(--accent); }
+        .tech-pill .dot   { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); opacity: 0.55; }
+
+
+        /* ============================================================
+         *  ── SECTION: EXPERIENCE  (Vertical timeline) ──
+         * ============================================================ */
+        .section-heading {
+            font-size: clamp(38px, 5.5vw, 80px);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -2.5px;
+            line-height: 0.92;
+            margin-bottom: 72px;
+        }
+
+        /* Timeline wrapper — vertical purple line on the left */
+        .timeline { position: relative; padding-left: 40px; }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 8px; bottom: 8px;
+            width: 1px;
+            background: linear-gradient(to bottom, var(--accent) 0%, var(--border) 75%, transparent 100%);
+        }
+
+        .tl-item { position: relative; padding-bottom: 64px; }
+        .tl-item:last-child { padding-bottom: 0; }
+
+        /* Glowing dot on the timeline line */
+        .tl-dot {
+            position: absolute;
+            left: -44px; top: 6px;
+            width: 10px; height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(194, 164, 255, 0.18), 0 0 0 8px rgba(194, 164, 255, 0.06);
+        }
+
+        .tl-header   { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+        .tl-company  { font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: 0.5px; }
+        .tl-role     { font-family: var(--font-head); font-size: clamp(20px, 2.2vw, 28px); font-weight: 700; text-transform: uppercase; letter-spacing: -0.5px; margin-bottom: 2px; }
+        .tl-location { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+        .tl-date     { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); padding: 4px 12px; border: 1px solid var(--border); border-radius: 100px; white-space: nowrap; }
+
+        /* Bullet points */
+        .tl-bullets li {
+            font-size: 14px;
+            color: var(--muted);
+            line-height: 1.65;
+            padding-left: 18px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .tl-bullets li::before {
+            content: '→';
+            position: absolute; left: 0; top: 1px;
+            color: var(--accent); font-size: 11px;
+        }
+
+        /* Tech-stack row */
+        .tl-stack { margin-top: 18px; padding: 16px 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--card-bg); }
+        .tl-stack-label { font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+        .tl-tags  { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tl-tag   { font-size: 11px; padding: 3px 10px; border-radius: 6px; background: rgba(194, 164, 255, 0.1); color: var(--accent); font-weight: 500; }
+
+
+        /* ============================================================
+         *  ── SECTION: SKILLS GRID ──
+         * ============================================================ */
+        #skills { background: rgba(255, 255, 255, 0.008); }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(276px, 1fr));
+            gap: 18px;
+        }
+
+        /* Card with CSS-var-powered spotlight effect */
+        .skill-card {
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--card-bg);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s, transform 0.4s var(--ease-out);
+        }
+        /* ::after holds the radial spotlight; --mx/--my set via JS */
+        .skill-card::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(194, 164, 255, 0.07) 0%, transparent 55%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .skill-card:hover { border-color: rgba(194, 164, 255, 0.28); transform: translateY(-4px); }
+        .skill-card:hover::after { opacity: 1; }
+
+        .skill-icon { font-size: 28px; margin-bottom: 14px; }
+        .skill-name { font-family: var(--font-head); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+        .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .skill-tag  { font-size: 11px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border); color: var(--muted); transition: border-color 0.2s, color 0.2s; }
+        .skill-card:hover .skill-tag { border-color: rgba(194, 164, 255, 0.2); color: var(--fg); }
+
+
+        /* ============================================================
+         *  ── SECTION: PROJECTS ──
+         * ============================================================ */
+        .projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+
+        .proj-card {
+            padding: 40px;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: var(--card-bg);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.35s, transform 0.4s var(--ease-out);
+        }
+        .proj-card:hover { border-color: rgba(194, 164, 255, 0.28); transform: translateY(-6px); }
+
+        /* Top-right corner glow per card */
+        .proj-glow {
+            position: absolute;
+            top: -50px; right: -50px;
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(194, 164, 255, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .proj-num   { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+        .proj-title { font-family: var(--font-head); font-size: clamp(18px, 2vw, 26px); font-weight: 700; text-transform: uppercase; letter-spacing: -0.5px; line-height: 1.1; margin-bottom: 14px; }
+        .proj-desc  { font-size: 14px; color: var(--muted); line-height: 1.72; margin-bottom: 24px; }
+        .proj-tags  { display: flex; flex-wrap: wrap; gap: 7px; }
+        .proj-tag   { font-size: 11px; padding: 4px 12px; border-radius: 100px; background: rgba(194, 164, 255, 0.1); color: var(--accent); font-weight: 500; }
+
+
+        /* ============================================================
+         *  ── SECTION: EDUCATION ──
+         * ============================================================ */
+        #education { background: rgba(255, 255, 255, 0.008); }
+
+        .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+        .edu-card {
+            padding: 40px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--card-bg);
+            transition: border-color 0.3s, transform 0.35s var(--ease-out);
+        }
+        .edu-card:hover { border-color: rgba(194, 164, 255, 0.25); transform: translateY(-3px); }
+        .edu-icon   { font-size: 32px; margin-bottom: 18px; }
+        .edu-degree { font-family: var(--font-head); font-size: 17px; font-weight: 700; text-transform: uppercase; margin-bottom: 6px; }
+        .edu-field  { font-size: 14px; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+        .edu-school { font-size: 13px; color: var(--muted); }
+
+
+        /* ============================================================
+         *  ── SECTION: CONTACT ──
+         * ============================================================ */
+        #contact { position: relative; overflow: hidden; }
+
+        .contact-glow {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 700px; height: 380px;
+            background: radial-gradient(ellipse, rgba(168, 124, 255, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .contact-inner { text-align: center; position: relative; z-index: 1; }
+
+        .contact-heading {
+            font-size: clamp(52px, 9vw, 130px);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -3px;
+            line-height: 0.88;
+            margin-bottom: 36px;
+        }
+
+        .contact-sub {
+            font-size: 15px;
+            color: var(--muted);
+            max-width: 480px;
+            margin: 0 auto 16px;
+            line-height: 1.7;
+        }
+        .contact-email {
+            display: block;
+            font-family: var(--font-head);
+            font-size: clamp(13px, 1.6vw, 18px);
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 48px;
+            transition: color 0.2s;
+        }
+        .contact-email:hover { color: var(--accent); }
+
+        .contact-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .contact-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 13px 26px;
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            transition: border-color 0.3s, background 0.3s, transform 0.3s var(--ease-out);
+        }
+        .contact-link:hover {
+            border-color: var(--accent);
+            background: rgba(194, 164, 255, 0.07);
+            transform: translateY(-2px);
+            color: var(--fg);
+        }
+        .contact-link svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.7; }
+
+
+        /* ============================================================
+         *  FOOTER
+         * ============================================================ */
+        footer { border-top: 1px solid var(--border); padding: 36px 0; }
+        .footer-inner {
+            width: var(--container); margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 18px;
+        }
+        .footer-copy  { font-size: 12px; color: var(--muted); }
+        .footer-logo  { font-family: var(--font-head); font-size: 18px; font-weight: 800; text-transform: uppercase; }
+        .footer-logo em { color: var(--accent); font-style: normal; }
+        .footer-links { display: flex; gap: 22px; }
+        .footer-links a { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); transition: color 0.2s; }
+        .footer-links a:hover { color: var(--accent); }
+
+
+        /* ============================================================
+         *  RESPONSIVE BREAKPOINTS
+         * ============================================================ */
+        @media (max-width: 960px) {
+            :root { --section-pad: 88px; --container: calc(100% - 44px); }
+            .about-grid    { grid-template-columns: 1fr; gap: 56px; }
+            .about-card    { max-height: 280px; }
+            .projects-grid { grid-template-columns: 1fr; }
+            .edu-grid      { grid-template-columns: 1fr; }
+            .nav-links     { display: none; }
+            .hamburger     { display: flex; }
+            .hero-row      { flex-direction: column; gap: 32px; }
+        }
+        @media (max-width: 600px) {
+            :root { --section-pad: 64px; }
+            .hero-title    { letter-spacing: -1.5px; }
+            .timeline      { padding-left: 26px; }
+            .tl-dot        { left: -29px; }
+            .contact-heading { letter-spacing: -1.5px; }
+            .hero-stats    { gap: 28px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ══════════════════════════════════════
+         GRAIN OVERLAY  (subtle noise texture)
+         ══════════════════════════════════════ -->
+    <div id="grain" aria-hidden="true"></div>
+
+    <!-- ══════════════════════════════════════
+         SCROLL PROGRESS BAR
+         ══════════════════════════════════════ -->
+    <div id="progress-bar" aria-hidden="true"></div>
+
+    <!-- ══════════════════════════════════════
+         CUSTOM CURSOR  (dot + lagging ring)
+         ══════════════════════════════════════ -->
+    <div class="cursor"      id="cursor"      aria-hidden="true"></div>
+    <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+
+
+    <!-- ══════════════════════════════════════
+         LOADING SCREEN
+         ══════════════════════════════════════ -->
+    <div id="loader" role="status" aria-label="Page loading">
+
+        <!-- Name badge -->
+        <div class="loader-name">Ashok Kumar</div>
+
+        <!-- Expanding pill (click to enter) -->
+        <div class="loader-pill" id="loader-pill">
+            <div class="loader-pill-glow" id="loader-glow"></div>
+            <div class="loader-btn" id="loader-btn">Enter</div>
+        </div>
+
+        <!-- Progress counter -->
+        <p class="loader-progress" id="loader-progress">0%</p>
+
+        <!-- Bottom scrolling words -->
+        <div class="loader-marquee" aria-hidden="true">
+            <div class="loader-marquee-inner">
+                <span>DevOps</span><span>Cloud</span><span>AWS</span>
+                <span>Azure</span><span>Kubernetes</span><span>Terraform</span>
+                <span>CI/CD</span><span>Docker</span><span>ArgoCD</span>
+                <!-- Duplicate for seamless infinite loop -->
+                <span>DevOps</span><span>Cloud</span><span>AWS</span>
+                <span>Azure</span><span>Kubernetes</span><span>Terraform</span>
+                <span>CI/CD</span><span>Docker</span><span>ArgoCD</span>
+            </div>
+        </div>
+    </div><!-- /#loader -->
+
+
+    <!-- ══════════════════════════════════════
+         NAVIGATION
+         ══════════════════════════════════════ -->
+    <nav id="nav" aria-label="Main navigation">
+        <div class="nav-inner">
+
+            <a href="#hero" class="nav-logo" aria-label="Back to top">AK<em>.</em></a>
+
+            <!-- Desktop links -->
+            <ul class="nav-links" role="list">
+                <li><a href="#about">About</a></li>
+                <li><a href="#experience">Experience</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#contact" class="nav-cta">Contact</a></li>
+            </ul>
+
+            <!-- Hamburger (mobile only) -->
+            <button class="hamburger" id="hamburger"
+                    aria-label="Toggle navigation" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Full-screen mobile menu -->
+    <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation">
+        <a href="#about"      class="mob-link">About</a>
+        <a href="#experience" class="mob-link">Experience</a>
+        <a href="#skills"     class="mob-link">Skills</a>
+        <a href="#projects"   class="mob-link">Projects</a>
+        <a href="#contact"    class="mob-link">Contact</a>
+    </div>
+
+
+    <!-- ══════════════════════════════════════
+         MAIN CONTENT
+         ══════════════════════════════════════ -->
+    <main id="main">
+
+        <!-- ════════════════════════════
+             HERO
+             ════════════════════════════ -->
+        <section id="hero" aria-label="Introduction">
+
+            <!-- Decorative backgrounds -->
+            <div class="hero-grid"     aria-hidden="true"></div>
+            <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+            <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
+
+            <div class="container">
+                <div class="hero-body">
+
+                    <!-- "Available" status pill -->
+                    <div class="hero-badge reveal">
+                        <div class="badge-dot" aria-hidden="true"></div>
+                        Available for new opportunities
+                    </div>
+
+                    <!-- Display name -->
+                    <h1 class="hero-title reveal delay-1">
+                        Ashok<br>
+                        <span class="t-accent">Kumar</span><br>
+                        <span class="t-outline">DevOps</span>
+                    </h1>
+
+                    <!-- Desc + CTA + stats -->
+                    <div class="hero-row">
+                        <div class="reveal delay-2">
+                            <p class="hero-desc">
+                                DevOps &amp; Cloud Engineer with <strong>5+ years</strong> building
+                                scalable infrastructure, CI/CD pipelines, and multi-cloud
+                                environments on AWS and Azure.
+                            </p>
+                            <div class="hero-actions">
+                                <a href="#contact" class="btn-fill">
+                                    Get in Touch
+                                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                        <path d="M3 8h10M9 4l4 4-4 4"
+                                              stroke="currentColor" stroke-width="1.5"
+                                              stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </a>
+                                <a href="#projects" class="btn-ghost">View Projects</a>
+                            </div>
+                        </div>
+
+                        <!-- Stat numbers -->
+                        <div class="hero-stats reveal delay-3">
+                            <div>
+                                <div class="stat-num">5+</div>
+                                <div class="stat-label">Years Exp.</div>
+                            </div>
+                            <div>
+                                <div class="stat-num">2</div>
+                                <div class="stat-label">Major Clouds</div>
+                            </div>
+                            <div>
+                                <div class="stat-num">20+</div>
+                                <div class="stat-label">DevOps Tools</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /.hero-body -->
+            </div>
+
+            <!-- Bouncing scroll hint -->
+            <div class="hero-scroll" aria-hidden="true">
+                <span>Scroll</span>
+                <svg viewBox="0 0 20 20" fill="none">
+                    <path d="M10 3v14M4 11l6 6 6-6"
+                          stroke="currentColor" stroke-width="1.5"
+                          stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </section><!-- /#hero -->
+
+
+        <!-- ════════════════════════════
+             ABOUT
+             ════════════════════════════ -->
+        <section id="about" class="section" aria-label="About me">
+            <div class="container">
+                <div class="about-grid">
+
+                    <!-- Left: text -->
+                    <div>
+                        <p class="eyebrow reveal">About Me</p>
+                        <h2 class="about-heading reveal delay-1">
+                            Building the<br>infrastructure<br>of <span class="t-accent">tomorrow</span>
+                        </h2>
+                        <p class="about-text reveal delay-2">
+                            I'm a DevOps Engineer passionate about designing and managing
+                            scalable cloud infrastructure across AWS and Azure. I specialize
+                            in automating deployment workflows, building robust CI/CD pipelines,
+                            and implementing Infrastructure-as-Code at enterprise scale.
+                        </p>
+                        <p class="about-text reveal delay-2">
+                            With deep expertise in containerization (Docker + Kubernetes) and
+                            GitOps workflows via ArgoCD, I bridge the gap between development
+                            and operations — delivering reliable, high-performance systems in
+                            Agile environments.
+                        </p>
+                        <div class="chips reveal delay-3">
+                            <span class="chip">Multi-Cloud</span>
+                            <span class="chip">Infrastructure as Code</span>
+                            <span class="chip">GitOps</span>
+                            <span class="chip">Kubernetes</span>
+                            <span class="chip">CI/CD Automation</span>
+                            <span class="chip">Agile / Scrum</span>
+                        </div>
+                    </div>
+
+                    <!-- Right: identity card -->
+                    <div class="about-card reveal delay-2">
+                        <div class="about-card-glow"      aria-hidden="true"></div>
+                        <div class="about-card-watermark" aria-hidden="true">AK</div>
+                        <div class="about-card-body">
+                            <div class="about-card-name">Ashok Kumar</div>
+                            <div class="about-card-role">DevOps &amp; Cloud Engineer</div>
+                            <div class="about-card-divider"></div>
+                            <div class="about-card-meta">
+                                <span>📍 USA (Remote)</span>
+                                <span>🎓 M.Sc. CIS</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section><!-- /#about -->
+
+
+        <!-- ════════════════════════════
+             TECH STACK MARQUEE
+             ════════════════════════════ -->
+        <div id="marquee-section" aria-label="Technology stack">
+            <p class="marquee-eyebrow">Tech Stack</p>
+
+            <!-- Row 1 — scrolls LEFT -->
+            <div class="marquee-track" aria-hidden="true">
+                <div class="marquee-strip">
+                    <div class="tech-pill"><span class="dot"></span>AWS EC2</div>
+                    <div class="tech-pill"><span class="dot"></span>Azure AKS</div>
+                    <div class="tech-pill"><span class="dot"></span>Kubernetes</div>
+                    <div class="tech-pill"><span class="dot"></span>Docker</div>
+                    <div class="tech-pill"><span class="dot"></span>Terraform</div>
+                    <div class="tech-pill"><span class="dot"></span>Jenkins</div>
+                    <div class="tech-pill"><span class="dot"></span>GitHub Actions</div>
+                    <div class="tech-pill"><span class="dot"></span>ArgoCD</div>
+                    <div class="tech-pill"><span class="dot"></span>Helm</div>
+                    <div class="tech-pill"><span class="dot"></span>Prometheus</div>
+                    <div class="tech-pill"><span class="dot"></span>Grafana</div>
+                    <div class="tech-pill"><span class="dot"></span>Python</div>
+                </div>
+                <!-- Duplicate strip for seamless infinite scroll -->
+                <div class="marquee-strip" aria-hidden="true">
+                    <div class="tech-pill"><span class="dot"></span>AWS EC2</div>
+                    <div class="tech-pill"><span class="dot"></span>Azure AKS</div>
+                    <div class="tech-pill"><span class="dot"></span>Kubernetes</div>
+                    <div class="tech-pill"><span class="dot"></span>Docker</div>
+                    <div class="tech-pill"><span class="dot"></span>Terraform</div>
+                    <div class="tech-pill"><span class="dot"></span>Jenkins</div>
+                    <div class="tech-pill"><span class="dot"></span>GitHub Actions</div>
+                    <div class="tech-pill"><span class="dot"></span>ArgoCD</div>
+                    <div class="tech-pill"><span class="dot"></span>Helm</div>
+                    <div class="tech-pill"><span class="dot"></span>Prometheus</div>
+                    <div class="tech-pill"><span class="dot"></span>Grafana</div>
+                    <div class="tech-pill"><span class="dot"></span>Python</div>
+                </div>
+            </div>
+
+            <!-- Row 2 — scrolls RIGHT -->
+            <div class="marquee-track" aria-hidden="true">
+                <div class="marquee-strip reverse">
+                    <div class="tech-pill"><span class="dot"></span>Azure DevOps</div>
+                    <div class="tech-pill"><span class="dot"></span>ELK Stack</div>
+                    <div class="tech-pill"><span class="dot"></span>CloudWatch</div>
+                    <div class="tech-pill"><span class="dot"></span>Datadog</div>
+                    <div class="tech-pill"><span class="dot"></span>Ansible</div>
+                    <div class="tech-pill"><span class="dot"></span>Chef</div>
+                    <div class="tech-pill"><span class="dot"></span>ARM Templates</div>
+                    <div class="tech-pill"><span class="dot"></span>Bicep</div>
+                    <div class="tech-pill"><span class="dot"></span>Azure Key Vault</div>
+                    <div class="tech-pill"><span class="dot"></span>AWS IAM</div>
+                    <div class="tech-pill"><span class="dot"></span>Bash</div>
+                    <div class="tech-pill"><span class="dot"></span>Git</div>
+                </div>
+                <div class="marquee-strip reverse" aria-hidden="true">
+                    <div class="tech-pill"><span class="dot"></span>Azure DevOps</div>
+                    <div class="tech-pill"><span class="dot"></span>ELK Stack</div>
+                    <div class="tech-pill"><span class="dot"></span>CloudWatch</div>
+                    <div class="tech-pill"><span class="dot"></span>Datadog</div>
+                    <div class="tech-pill"><span class="dot"></span>Ansible</div>
+                    <div class="tech-pill"><span class="dot"></span>Chef</div>
+                    <div class="tech-pill"><span class="dot"></span>ARM Templates</div>
+                    <div class="tech-pill"><span class="dot"></span>Bicep</div>
+                    <div class="tech-pill"><span class="dot"></span>Azure Key Vault</div>
+                    <div class="tech-pill"><span class="dot"></span>AWS IAM</div>
+                    <div class="tech-pill"><span class="dot"></span>Bash</div>
+                    <div class="tech-pill"><span class="dot"></span>Git</div>
+                </div>
+            </div>
+        </div><!-- /#marquee-section -->
+
+
+        <!-- ════════════════════════════
+             EXPERIENCE
+             ════════════════════════════ -->
+        <section id="experience" class="section" aria-label="Work experience">
+            <div class="container">
+                <p class="eyebrow reveal">Work History</p>
+                <h2 class="section-heading reveal delay-1">
+                    Professional<br><span class="t-accent">Experience</span>
+                </h2>
+
+                <div class="timeline">
+
+                    <!-- ── Job 1: Cognizant ── -->
+                    <article class="tl-item reveal">
+                        <div class="tl-dot" aria-hidden="true"></div>
+                        <div class="tl-header">
+                            <div>
+                                <div class="tl-company">Cognizant</div>
+                                <div class="tl-role">Cloud / DevOps Engineer</div>
+                                <div class="tl-location">Remote, USA</div>
+                            </div>
+                            <div class="tl-date">June 2025 – Present</div>
+                        </div>
+                        <ul class="tl-bullets">
+                            <li>Designed and managed AWS cloud infrastructure — EC2, S3, IAM, VPC, EKS — for highly available production applications.</li>
+                            <li>Architected Microsoft Azure workloads: VMs, Blob Storage, VNet, and AKS for multi-cloud production environments.</li>
+                            <li>Built and maintained CI/CD pipelines via Jenkins, GitHub Actions, and Azure DevOps Pipelines to streamline delivery across both clouds.</li>
+                            <li>Automated infrastructure provisioning with Terraform, CloudFormation, and Azure ARM/Bicep for consistent, repeatable deployments.</li>
+                            <li>Implemented GitOps workflows via ArgoCD for automated, policy-compliant Kubernetes deployments on EKS and AKS clusters.</li>
+                            <li>Managed Azure AD (Entra ID), RBAC policies, and Azure Key Vault — enforcing least-privilege access across all subscriptions.</li>
+                            <li>Configured unified observability using CloudWatch, Prometheus, Grafana, Azure Monitor, and Application Insights.</li>
+                        </ul>
+                        <div class="tl-stack">
+                            <div class="tl-stack-label">Environment</div>
+                            <div class="tl-tags">
+                                <span class="tl-tag">AWS</span><span class="tl-tag">Azure</span>
+                                <span class="tl-tag">Kubernetes</span><span class="tl-tag">Terraform</span>
+                                <span class="tl-tag">ArgoCD</span><span class="tl-tag">Jenkins</span>
+                                <span class="tl-tag">GitHub Actions</span><span class="tl-tag">Docker</span>
+                                <span class="tl-tag">Helm</span><span class="tl-tag">Prometheus</span>
+                                <span class="tl-tag">Grafana</span><span class="tl-tag">Azure DevOps</span>
+                                <span class="tl-tag">Python</span><span class="tl-tag">Bash</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- ── Job 2: Tata Elxsi ── -->
+                    <article class="tl-item reveal delay-1">
+                        <div class="tl-dot" aria-hidden="true"></div>
+                        <div class="tl-header">
+                            <div>
+                                <div class="tl-company">Tata Elxsi</div>
+                                <div class="tl-role">DevOps / Build &amp; Release Engineer</div>
+                                <div class="tl-location">Bangalore, India</div>
+                            </div>
+                            <div class="tl-date">Apr 2021 – Aug 2023</div>
+                        </div>
+                        <ul class="tl-bullets">
+                            <li>Designed end-to-end CI/CD pipelines using Jenkins, Docker, and Chef to automate build and deployment workflows.</li>
+                            <li>Containerized applications with Docker and deployed to Kubernetes for improved scalability and portability.</li>
+                            <li>Managed AWS infrastructure and led onboarding of Azure services — Azure DevOps and Azure Container Registry.</li>
+                            <li>Integrated Azure Pipelines for select projects, enabling parallel CI/CD execution and reducing build cycle time.</li>
+                            <li>Developed automation scripts in Bash, Python, and PowerShell to streamline operational tasks across environments.</li>
+                            <li>Implemented monitoring and logging with CloudWatch, ELK Stack, and Azure Monitor for unified observability.</li>
+                        </ul>
+                        <div class="tl-stack">
+                            <div class="tl-stack-label">Environment</div>
+                            <div class="tl-tags">
+                                <span class="tl-tag">AWS</span><span class="tl-tag">Azure DevOps</span>
+                                <span class="tl-tag">ACR</span><span class="tl-tag">Docker</span>
+                                <span class="tl-tag">Kubernetes</span><span class="tl-tag">Jenkins</span>
+                                <span class="tl-tag">Chef</span><span class="tl-tag">Ansible</span>
+                                <span class="tl-tag">ELK Stack</span><span class="tl-tag">Python</span>
+                                <span class="tl-tag">Bash</span><span class="tl-tag">PowerShell</span>
+                                <span class="tl-tag">Linux</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- ── Job 3: Smart Bridge ── -->
+                    <article class="tl-item reveal delay-2">
+                        <div class="tl-dot" aria-hidden="true"></div>
+                        <div class="tl-header">
+                            <div>
+                                <div class="tl-company">Smart Bridge</div>
+                                <div class="tl-role">Build &amp; Release Engineer</div>
+                                <div class="tl-location">India</div>
+                            </div>
+                            <div class="tl-date">Feb 2019 – Mar 2021</div>
+                        </div>
+                        <ul class="tl-bullets">
+                            <li>Managed build and release processes using Jenkins and Maven for Java-based enterprise applications.</li>
+                            <li>Automated build, packaging, and deployment workflows across development and testing environments.</li>
+                            <li>Maintained Git/SVN version control and implemented branching and merging strategies.</li>
+                            <li>Supported production deployments and collaborated with dev teams to improve release efficiency.</li>
+                        </ul>
+                        <div class="tl-stack">
+                            <div class="tl-stack-label">Environment</div>
+                            <div class="tl-tags">
+                                <span class="tl-tag">Jenkins</span><span class="tl-tag">Maven</span>
+                                <span class="tl-tag">Git</span><span class="tl-tag">SVN</span>
+                                <span class="tl-tag">AWS</span><span class="tl-tag">Java</span>
+                                <span class="tl-tag">Python</span><span class="tl-tag">Linux</span>
+                                <span class="tl-tag">Agile</span>
+                            </div>
+                        </div>
+                    </article>
+
+                </div><!-- /.timeline -->
+            </div>
+        </section><!-- /#experience -->
+
+
+        <!-- ════════════════════════════
+             SKILLS
+             ════════════════════════════ -->
+        <section id="skills" class="section" aria-label="Technical skills">
+            <div class="container">
+                <p class="eyebrow reveal">Expertise</p>
+                <h2 class="section-heading reveal delay-1">
+                    Technical<br><span class="t-accent">Skills</span>
+                </h2>
+
+                <div class="skills-grid">
+
+                    <div class="skill-card reveal">
+                        <div class="skill-icon" aria-hidden="true">☁️</div>
+                        <div class="skill-name">Cloud Platforms</div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">AWS EC2</span><span class="skill-tag">S3</span>
+                            <span class="skill-tag">IAM</span><span class="skill-tag">VPC</span>
+                            <span class="skill-tag">EKS</span><span class="skill-tag">Lambda</span>
+                            <span class="skill-tag">Azure VMs</span><span class="skill-tag">AKS</span>
+                            <span class="skill-tag">Azure AD</span><span class="skill-tag">Key Vault</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-card reveal delay-1">
+                        <div class="skill-icon" aria-hidden="true">🔄</div>
+                        <div class="skill-name">CI/CD Pipelines</div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Jenkins</span><span class="skill-tag">GitHub Actions</span>
+                            <span class="skill-tag">Azure DevOps</span><span class="skill-tag">GitLab CI/CD</span>
+                            <span class="skill-tag">ArgoCD</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-card reveal delay-2">
+                        <div class="skill-icon" aria-hidden="true">📦</div>
+                        <div class="skill-name">Containers &amp; Orchestration</div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Docker</span><span class="skill-tag">Kubernetes</span>
+                            <span class="skill-tag">Helm</span><span class="skill-tag">AWS EKS</span>
+                            <span class="skill-tag">Azure AKS</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-card reveal delay-3">
+                        <div class="skill-icon" aria-hidden="true">🏗️</div>
+                        <div class="skill-name">Infrastructure as Code</div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Terraform</span><span class="skill-tag">CloudFormation</span>
+                            <span class="skill-tag">ARM Templates</span><span class="skill-tag">Bicep</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-card reveal">
+                        <div class="skill-icon" aria-hidden="true">📊</div>
+                        <div class="skill-name">Monitoring &amp; Logging</div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Prometheus</span><span class="skill-tag">Grafana</span>
+                            <span class="skill-tag">ELK Stack</span><span class="skill-tag">CloudWatch</span>
+                            <span class="skill-tag">Azure Monitor</span><span class="skill-tag">Datadog</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-card reveal delay-1">
+                        <div class="skill-icon" aria-hidden="true">🔧</div>
+                        <div class="skill-name">Config Management</div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Ansible</span><span class="skill-tag">Chef</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-card reveal delay-2">
+                        <div class="skill-icon" aria-hidden="true">🖥️</div>
+                        <div class="skill-name">Scripting &amp; Tooling</div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Python</span><span class="skill-tag">Bash</span>
+                            <span class="skill-tag">PowerShell</span><span class="skill-tag">Maven</span>
+                            <span class="skill-tag">Linux Admin</span>
+                        </div>
+                    </div>
+
+                    <div class="skill-card reveal delay-3">
+                        <div class="skill-icon" aria-hidden="true">🔀</div>
+                        <div class="skill-name">Version Control</div>
+                        <div class="skill-tags">
+                            <span class="skill-tag">Git</span><span class="skill-tag">GitHub</span>
+                            <span class="skill-tag">GitLab</span><span class="skill-tag">Bitbucket</span>
+                            <span class="skill-tag">Azure Repos</span>
+                        </div>
+                    </div>
+
+                </div><!-- /.skills-grid -->
+            </div>
+        </section><!-- /#skills -->
+
+
+        <!-- ════════════════════════════
+             PROJECTS
+             ════════════════════════════ -->
+        <section id="projects" class="section" aria-label="Key projects">
+            <div class="container">
+                <p class="eyebrow reveal">Portfolio</p>
+                <h2 class="section-heading reveal delay-1">
+                    Key<br><span class="t-accent">Projects</span>
+                </h2>
+
+                <div class="projects-grid">
+
+                    <article class="proj-card reveal">
+                        <div class="proj-glow" aria-hidden="true"></div>
+                        <div class="proj-num">Project 01</div>
+                        <h3 class="proj-title">Cloud-Native CI/CD &amp; Deployment Platform</h3>
+                        <p class="proj-desc">
+                            Designed and implemented a multi-cloud CI/CD platform using Jenkins,
+                            GitHub Actions, and Azure DevOps Pipelines alongside Docker and
+                            Kubernetes. Integrated GitOps practices via ArgoCD for automated,
+                            consistent deployments across AWS EKS and Azure AKS clusters —
+                            improving deployment reliability and eliminating manual intervention.
+                        </p>
+                        <div class="proj-tags">
+                            <span class="proj-tag">Jenkins</span>
+                            <span class="proj-tag">GitHub Actions</span>
+                            <span class="proj-tag">Azure DevOps</span>
+                            <span class="proj-tag">ArgoCD</span>
+                            <span class="proj-tag">AWS EKS</span>
+                            <span class="proj-tag">Azure AKS</span>
+                            <span class="proj-tag">Docker</span>
+                        </div>
+                    </article>
+
+                    <article class="proj-card reveal delay-1">
+                        <div class="proj-glow" aria-hidden="true"></div>
+                        <div class="proj-num">Project 02</div>
+                        <h3 class="proj-title">AWS &amp; Azure Infrastructure Automation</h3>
+                        <p class="proj-desc">
+                            Built and managed AWS infrastructure using Terraform and CloudFormation;
+                            extended IaC coverage to Azure via ARM Templates and Bicep for
+                            multi-cloud standardization. Designed scalable Azure environments with
+                            VNet, Azure AD, Key Vault, ACR, and AKS with RBAC-enforced governance.
+                            Implemented unified monitoring spanning CloudWatch, Azure Monitor,
+                            and Prometheus/Grafana.
+                        </p>
+                        <div class="proj-tags">
+                            <span class="proj-tag">Terraform</span>
+                            <span class="proj-tag">CloudFormation</span>
+                            <span class="proj-tag">ARM Templates</span>
+                            <span class="proj-tag">Bicep</span>
+                            <span class="proj-tag">Azure AD</span>
+                            <span class="proj-tag">Prometheus</span>
+                            <span class="proj-tag">Grafana</span>
+                        </div>
+                    </article>
+
+                </div><!-- /.projects-grid -->
+            </div>
+        </section><!-- /#projects -->
+
+
+        <!-- ════════════════════════════
+             EDUCATION
+             ════════════════════════════ -->
+        <section id="education" class="section" aria-label="Education">
+            <div class="container">
+                <p class="eyebrow reveal">Academic</p>
+                <h2 class="section-heading reveal delay-1">
+                    Education<span class="t-accent">.</span>
+                </h2>
+
+                <div class="edu-grid">
+                    <div class="edu-card reveal">
+                        <div class="edu-icon" aria-hidden="true">🎓</div>
+                        <div class="edu-degree">Master of Science</div>
+                        <div class="edu-field">Computer Information Systems</div>
+                        <div class="edu-school">Campbellsville University — Louisville, KY, USA</div>
+                    </div>
+                    <div class="edu-card reveal delay-1">
+                        <div class="edu-icon" aria-hidden="true">🏛️</div>
+                        <div class="edu-degree">Bachelor of Technology</div>
+                        <div class="edu-field">Computer Science Engineering</div>
+                        <div class="edu-school">JNTU — Hyderabad, India</div>
+                    </div>
+                </div>
+            </div>
+        </section><!-- /#education -->
+
+
+        <!-- ════════════════════════════
+             CONTACT
+             ════════════════════════════ -->
+        <section id="contact" class="section" aria-label="Contact">
+            <div class="contact-glow" aria-hidden="true"></div>
+            <div class="container">
+                <div class="contact-inner">
+
+                    <p class="eyebrow reveal" style="justify-content:center">Let's Connect</p>
+
+                    <h2 class="contact-heading reveal delay-1">
+                        Get<br>
+                        <span class="t-accent">In</span><br>
+                        <span class="t-outline">Touch</span>
+                    </h2>
+
+                    <p class="contact-sub reveal delay-2">
+                        Open to new DevOps and Cloud Engineering opportunities.
+                        Let's build something remarkable together.
+                    </p>
+
+                    <a href="mailto:ashokatharv.icloud@gmail.com"
+                       class="contact-email reveal delay-2"
+                       aria-label="Email Ashok Kumar">
+                        ashokatharv.icloud@gmail.com
+                    </a>
+
+                    <div class="contact-links reveal delay-3">
+
+                        <!-- Email -->
+                        <a href="mailto:ashokatharv.icloud@gmail.com" class="contact-link">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <rect x="2" y="4" width="20" height="16" rx="2"
+                                      stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M22 7L12 13 2 7"
+                                      stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                            Email Me
+                        </a>
+
+                        <!-- LinkedIn -->
+                        <a href="https://linkedin.com/in/ashok-kumar-246476371"
+                           target="_blank" rel="noopener noreferrer" class="contact-link">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-4 0v7H10v-7a6 6 0 016-6z"
+                                      stroke="currentColor" stroke-width="1.5"
+                                      stroke-linecap="round" stroke-linejoin="round"/>
+                                <rect x="2" y="9" width="4" height="12"
+                                      stroke="currentColor" stroke-width="1.5"
+                                      stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="4" cy="4" r="2" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                            LinkedIn
+                        </a>
+
+                        <!-- Phone -->
+                        <a href="tel:3098319828" class="contact-link">
+                            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07
+                                         A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.68
+                                         A2 2 0 012 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81
+                                         a2 2 0 01-.45 2.11L6.09 9.91a16 16 0 006 6l1.27-1.27
+                                         a2 2 0 012.11-.45 12.84 12.84 0 002.81.7
+                                         A2 2 0 0122 16.92z"
+                                      stroke="currentColor" stroke-width="1.5"
+                                      stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            309-831-9828
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+        </section><!-- /#contact -->
+
+    </main><!-- /#main -->
+
+
+    <!-- ══════════════════════════════════════
+         FOOTER
+         ══════════════════════════════════════ -->
+    <footer>
+        <div class="footer-inner">
+            <span class="footer-copy">© 2025 Ashok Kumar. All rights reserved.</span>
+            <a href="#hero" class="footer-logo" aria-label="Back to top">AK<em>.</em></a>
+            <nav class="footer-links" aria-label="Footer navigation">
+                <a href="#about">About</a>
+                <a href="#experience">Experience</a>
+                <a href="#contact">Contact</a>
+            </nav>
+        </div>
+    </footer>
+
+
+    <!-- ══════════════════════════════════════
+         JAVASCRIPT  —  all vanilla, no deps
+         ══════════════════════════════════════ -->
+    <script>
+
+    /* ==============================================================
+     *  1.  LOADING SCREEN
+     *
+     *  - Fake progress counter ticks from 0 → 100%
+     *  - Click pill → add .expand (CSS transition fills viewport)
+     *  - After expansion: add .exit (fade-out) then hide
+     *  - Then call initReveal() to bootstrap scroll animations
+     * ============================================================== */
+    ;(function initLoader() {
+        const loader   = document.getElementById('loader');
+        const pill     = document.getElementById('loader-pill');
+        const progEl   = document.getElementById('loader-progress');
+        const glowEl   = document.getElementById('loader-glow');
+
+        let pct = 0;
+
+        // Simulate loading progress
+        const ticker = setInterval(() => {
+            pct += Math.random() * 18;
+            if (pct >= 100) {
+                pct = 100;
+                clearInterval(ticker);
+                progEl.textContent = 'Ready — click to enter';
+            } else {
+                progEl.textContent = Math.floor(pct) + '%';
+            }
+        }, 130);
+
+        // Move the glow blob to follow the mouse inside the pill
+        pill.addEventListener('mousemove', (e) => {
+            const r = pill.getBoundingClientRect();
+            glowEl.style.left = (e.clientX - r.left) + 'px';
+            glowEl.style.top  = (e.clientY - r.top)  + 'px';
+        });
+
+        // Click → expand pill → fade loader → reveal page
+        pill.addEventListener('click', () => {
+            if (pct < 100) return;              // block until 100%
+
+            document.body.style.overflow = '';  // re-enable scroll
+
+            pill.classList.add('expand');        // CSS pill expansion
+
+            // After expansion: fade entire loader
+            setTimeout(() => {
+                loader.classList.add('exit');
+                // After fade: hide completely + start scroll observers
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    initReveal();
+                }, 1200);
+            }, 600);
+        });
+
+        // Block scroll while loading
+        document.body.style.overflow = 'hidden';
+    })();
+
+
+    /* ==============================================================
+     *  2.  CUSTOM CURSOR
+     *
+     *  Dot moves instantly on mousemove.
+     *  Ring follows with linear interpolation (lerp) for smooth lag.
+     *  Both hidden on touch devices.
+     * ============================================================== */
+    ;(function initCursor() {
+        const dot  = document.getElementById('cursor');
+        const ring = document.getElementById('cursor-ring');
+
+        // Remove cursors on touch-capable devices
+        if ('ontouchstart' in window) {
+            dot.remove();
+            ring.remove();
+            return;
+        }
+
+        let mx = 0, my = 0;  // current mouse
+        let rx = 0, ry = 0;  // ring (lagged)
+
+        document.addEventListener('mousemove', (e) => {
+            mx = e.clientX;
+            my = e.clientY;
+            dot.style.left = mx + 'px';
+            dot.style.top  = my + 'px';
+        });
+
+        // Animate ring with lerp each frame
+        (function animateRing() {
+            rx += (mx - rx) * 0.11;
+            ry += (my - ry) * 0.11;
+            ring.style.left = rx + 'px';
+            ring.style.top  = ry + 'px';
+            requestAnimationFrame(animateRing);
+        })();
+
+        // Expand cursor on hover over interactive elements
+        const targets = 'a, button, .skill-card, .proj-card, .edu-card, .tech-pill, .chip';
+        document.querySelectorAll(targets).forEach(el => {
+            el.addEventListener('mouseenter', () => { dot.classList.add('hovered');  ring.classList.add('hovered');  });
+            el.addEventListener('mouseleave', () => { dot.classList.remove('hovered'); ring.classList.remove('hovered'); });
+        });
+    })();
+
+
+    /* ==============================================================
+     *  3.  NAVBAR  —  scrolled / glassmorphism
+     * ============================================================== */
+    ;(function initNav() {
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('scrolled', window.scrollY > 60);
+        }, { passive: true });
+    })();
+
+
+    /* ==============================================================
+     *  4.  SCROLL PROGRESS BAR
+     *  Width = (scrollY / maxScroll) × 100%
+     * ============================================================== */
+    ;(function initProgressBar() {
+        const bar = document.getElementById('progress-bar');
+        window.addEventListener('scroll', () => {
+            const max  = document.documentElement.scrollHeight - window.innerHeight;
+            const pct  = max > 0 ? (window.scrollY / max) * 100 : 0;
+            bar.style.width = pct.toFixed(2) + '%';
+        }, { passive: true });
+    })();
+
+
+    /* ==============================================================
+     *  5.  SCROLL REVEAL  (IntersectionObserver)
+     *
+     *  Called after the loader exits so the hero animates in too.
+     *  Elements get .visible added when ≥10% visible in viewport.
+     *  Each element is unobserved after its first reveal (one-shot).
+     * ============================================================== */
+    function initReveal() {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                    io.unobserve(e.target);  // fire once only
+                }
+            });
+        }, {
+            threshold:  0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    }
+
+
+    /* ==============================================================
+     *  6.  MOBILE NAV  (hamburger toggle)
+     * ============================================================== */
+    ;(function initMobileNav() {
+        const btn  = document.getElementById('hamburger');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            const isOpen = menu.classList.toggle('open');
+            btn.classList.toggle('open', isOpen);
+            btn.setAttribute('aria-expanded', isOpen);
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        });
+
+        // Close menu when a link is tapped
+        document.querySelectorAll('.mob-link').forEach(a => {
+            a.addEventListener('click', () => {
+                menu.classList.remove('open');
+                btn.classList.remove('open');
+                btn.setAttribute('aria-expanded', 'false');
+                document.body.style.overflow = '';
+            });
+        });
+    })();
+
+
+    /* ==============================================================
+     *  7.  SKILL CARD SPOTLIGHT
+     *
+     *  Tracks the mouse inside each card and updates --mx/--my CSS
+     *  variables, which drive a radial-gradient in .skill-card::after
+     * ============================================================== */
+    document.querySelectorAll('.skill-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', ((e.clientX - r.left) / r.width  * 100).toFixed(1) + '%');
+            card.style.setProperty('--my', ((e.clientY - r.top)  / r.height * 100).toFixed(1) + '%');
+        });
+    });
+
+
+    /* ==============================================================
+     *  8.  SMOOTH ANCHOR SCROLL
+     *
+     *  Intercepts all internal # links and scrolls with a
+     *  fixed navbar offset (80px = var(--nav-h)).
+     * ============================================================== */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', (e) => {
+            const id = a.getAttribute('href');
+            if (!id || id === '#') return;
+            const target = document.querySelector(id);
+            if (!target) return;
+            e.preventDefault();
+            const top = target.getBoundingClientRect().top + window.scrollY - 80;
+            window.scrollTo({ top, behavior: 'smooth' });
+        });
+    });
+
+    </script>
+</body>
+</html>
